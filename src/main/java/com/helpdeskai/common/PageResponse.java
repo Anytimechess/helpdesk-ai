@@ -1,0 +1,26 @@
+package com.helpdeskai.common;
+
+import java.util.List;
+import org.springframework.data.domain.Page;
+
+/** Stable pagination DTO so API JSON does not depend on Spring's internal PageImpl structure. */
+public record PageResponse<T>(
+		List<T> content,
+		int page,
+		int size,
+		long totalElements,
+		int totalPages,
+		boolean last
+) {
+
+	public static <T> PageResponse<T> from(Page<T> springPage) {
+		return new PageResponse<>(
+				springPage.getContent(),
+				springPage.getNumber(),
+				springPage.getSize(),
+				springPage.getTotalElements(),
+				springPage.getTotalPages(),
+				springPage.isLast()
+		);
+	}
+}
