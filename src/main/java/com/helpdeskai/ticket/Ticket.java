@@ -1,6 +1,7 @@
 package com.helpdeskai.ticket;
 
 import com.helpdeskai.auth.User;
+import com.helpdeskai.common.ConflictException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -82,6 +83,20 @@ public class Ticket {
 		ticket.category = category != null ? category : TicketCategory.GENERAL;
 		ticket.createdBy = createdBy;
 		return ticket;
+	}
+
+	public void changeStatus(TicketStatus nextStatus) {
+		if (!status.canTransitionTo(nextStatus)) {
+			throw new ConflictException(
+					"Cannot transition ticket status from " + status + " to " + nextStatus);
+		}
+		this.status = nextStatus;
+	}
+
+	public void ensureAcceptsComments() {
+		if (this.status == TicketStatus.CLOSED) {
+			throw new ConflictException("Cannot add comments to a CLOSED ticket");
+		}
 	}
 
 	@PrePersist

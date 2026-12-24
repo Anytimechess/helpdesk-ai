@@ -8,13 +8,15 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-/** REST controller exposing ticket creation and queue listing endpoints. */
+/** REST controller exposing ticket lifecycle and comment endpoints. */
 @RestController
 @RequestMapping("/api/tickets")
 public class TicketController {
@@ -39,5 +41,28 @@ public class TicketController {
 			@PageableDefault(size = 10, sort = "createdAt", direction = Sort.Direction.DESC) Pageable pageable
 	) {
 		return ResponseEntity.ok(ticketService.listTickets(status, priority, category, pageable));
+	}
+
+	@GetMapping("/{id}")
+	public ResponseEntity<TicketDetailResponse> getTicket(@PathVariable Long id) {
+		return ResponseEntity.ok(ticketService.getTicketDetails(id));
+	}
+
+	@PostMapping("/{id}/comments")
+	public ResponseEntity<CommentResponse> addComment(
+			@PathVariable Long id,
+			@Valid @RequestBody AddCommentRequest request
+	) {
+		CommentResponse created = ticketService.addComment(id, request);
+		URI location = URI.create("/api/tickets/" + id + "/comments/" + created.id());
+		return ResponseEntity.created(location).body(created);
+	}
+
+	@PatchMapping("/{id}/status")
+	public ResponseEntity<TicketResponse> updateStatus(
+			@PathVariable Long id,
+			@Valid @RequestBody UpdateTicketStatusRequest request
+	) {
+		return ResponseEntity.ok(ticketService.updateStatus(id, request));
 	}
 }

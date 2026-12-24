@@ -3,6 +3,7 @@ package com.helpdeskai.ticket;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -17,6 +18,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -29,9 +31,13 @@ class TicketControllerIntegrationTest {
 	@Autowired
 	private TicketRepository ticketRepository;
 
+	@Autowired
+	private TicketCommentRepository ticketCommentRepository;
+
 	@BeforeEach
 	void setUp() {
-		ticketRepository.deleteAll();
+		ticketCommentRepository.deleteAllInBatch();
+		ticketRepository.deleteAllInBatch();
 	}
 
 	@Test
@@ -119,7 +125,106 @@ class TicketControllerIntegrationTest {
 				.andExpect(jsonPath("$.status").value(400));
 	}
 
-	private void createTicket(String title, String description, String priority, String category) throws Exception {
+	@Test
+	void getTicketDetails_withComments_returnsOrderedComments() throws Exception {
+		long ticketId = createTicket("Cannot download invoice", "PDF returns 500", "HIGH", "BILLING");
+
+		mockMvc.perform(post("/api/tickets/" + ticketId + "/comments")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "body": "Still failing after refresh.",
+								  "authorId": 1
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(header().string("Location", containsString("/api/tickets/" + ticketId + "/comments/")))
+				.andExpect(jsonPath("$.isInternal").value(false))
+				.andExpect(jsonPath("$.author.id").value(1));
+
+		mockMvc.perform(post("/api/tickets/" + ticketId + "/comments")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "body": "Internal note: reproducing on billing service.",
+								  "isInternal": true,
+								  "authorId": 2
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.isInternal").value(true))
+				.andExpect(jsonPath("$.author.id").value(2));
+
+		mockMvc.perform(get("/api/tickets/" + ticketId))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.id").value(ticketId))
+				.andExpect(jsonPath("$.comments", hasSize(2)))
+				.andExpect(jsonPath("$.comments[0].body").value("Still failing after refresh."))
+				.andExpect(jsonPath("$.comments[0].isInternal").value(false))
+				.andExpect(jsonPath("$.comments[1].body").value("Internal note: reproducing on billing service."))
+				.andExpect(jsonPath("$.comments[1].isInternal").value(true));
+	}
+
+	@Test
+	void getTicketDetails_missingTicket_returns404() throws Exception {
+		mockMvc.perform(get("/api/tickets/99999"))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.status").value(404));
+	}
+
+	@Test
+	void addComment_blankBody_returns400() throws Exception {
+		long ticketId = createTicket("Need help", "Cannot upload avatar", "LOW", "ACCOUNT");
+
+		mockMvc.perform(post("/api/tickets/" + ticketId + "/comments")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "body": "   "
+								}
+								"""))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.fieldErrors.body").exists());
+	}
+
+	@Test
+	void updateStatus_enforcesValidTransitionsAndTerminalClosed() throws Exception {
+		long ticketId = createTicket("Checkout bug", "Button unresponsive", "URGENT", "BUG");
+
+		// OPEN -> IN_PROGRESS -> RESOLVED -> IN_PROGRESS (reopen) -> CLOSED
+		patchStatus(ticketId, "IN_PROGRESS").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+		patchStatus(ticketId, "RESOLVED").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("RESOLVED"));
+		patchStatus(ticketId, "IN_PROGRESS").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+		patchStatus(ticketId, "CLOSED").andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CLOSED"));
+
+		// CLOSED is strictly terminal: reopening or commenting returns 409 Conflict
+		patchStatus(ticketId, "OPEN")
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.status").value(409));
+
+		mockMvc.perform(post("/api/tickets/" + ticketId + "/comments")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "body": "Can I reopen this?"
+								}
+								"""))
+				.andExpect(status().isConflict())
+				.andExpect(jsonPath("$.status").value(409));
+	}
+
+	private org.springframework.test.web.servlet.ResultActions patchStatus(long ticketId, String newStatus)
+			throws Exception {
+		return mockMvc.perform(patch("/api/tickets/" + ticketId + "/status")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{
+						  "status": "%s"
+						}
+						""".formatted(newStatus)));
+	}
+
+	private long createTicket(String title, String description, String priority, String category) throws Exception {
 		String body = """
 				{
 				  "title": "%s",
@@ -129,9 +234,13 @@ class TicketControllerIntegrationTest {
 				}
 				""".formatted(title, description, priority, category);
 
-		mockMvc.perform(post("/api/tickets")
+		MvcResult result = mockMvc.perform(post("/api/tickets")
 						.contentType(MediaType.APPLICATION_JSON)
 						.content(body))
-				.andExpect(status().isCreated());
+				.andExpect(status().isCreated())
+				.andReturn();
+
+		String location = result.getResponse().getHeader("Location");
+		return Long.parseLong(location.substring(location.lastIndexOf('/') + 1));
 	}
 }
