@@ -1,4 +1,4 @@
-package com.helpdeskai.common;
+package com.helpdeskai.common.exception;
 
 import java.time.Instant;
 import java.util.Map;

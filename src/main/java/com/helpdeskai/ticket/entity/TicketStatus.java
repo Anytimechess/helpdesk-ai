@@ -1,4 +1,4 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.entity;
 
 /** Lifecycle states for a support ticket with explicit transition rules (CLOSED is terminal). */
 public enum TicketStatus {

@@ -8,7 +8,7 @@ Read `PROJECT_BLUEPRINT.md` before proposing or making changes.
 3. **Explain the "Why":** Briefly explain architectural choices, SQL impact, and tradeoffs for every change.
 
 ## Non-Negotiable Technical Standards
-- **Java 21 + Spring Boot 4.x** (feature-oriented packages under `com.helpdeskai.*`).
+- **Java 21 + Spring Boot 4.x** using **Feature-First + Layer Sub-packages** under `com.helpdeskai.*` (e.g., `ticket.controller`, `ticket.service`, `ticket.repository`, `ticket.entity`, `ticket.dto.{request,response}`, and `common.{dto,exception,util,config}`).
 - **Flyway owns the schema:** Never enable `spring.jpa.hibernate.ddl-auto=update`. All DDL changes go in `src/main/resources/db/migration/V{N}__description.sql`.
 - **DTO Boundaries:** Never return or accept JPA `@Entity` classes directly in `@RestController` endpoints.
 - **Validation & Errors:** Use Jakarta Bean Validation (`@Valid`) on request DTOs and centralize error mapping in `@RestControllerAdvice`.

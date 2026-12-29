@@ -1,6 +1,7 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.dto.response;
 
-import com.helpdeskai.ticket.TicketResponse.UserSummary;
+import com.helpdeskai.ticket.dto.response.TicketResponse.UserSummary;
+import com.helpdeskai.ticket.entity.TicketComment;
 import java.time.Instant;
 
 /** Public API representation of a {@link TicketComment}. */

@@ -1,12 +1,26 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.service;
 
-import com.helpdeskai.auth.User;
-import com.helpdeskai.auth.UserRepository;
-import com.helpdeskai.common.PageResponse;
-import com.helpdeskai.common.ResourceNotFoundException;
+import com.helpdeskai.auth.entity.User;
+import com.helpdeskai.auth.repository.UserRepository;
+import com.helpdeskai.common.dto.PageResponse;
+import com.helpdeskai.common.exception.ResourceNotFoundException;
+import com.helpdeskai.common.util.PaginationUtils;
+import com.helpdeskai.ticket.dto.request.AddCommentRequest;
+import com.helpdeskai.ticket.dto.request.CreateTicketRequest;
+import com.helpdeskai.ticket.dto.request.UpdateTicketStatusRequest;
+import com.helpdeskai.ticket.dto.response.CommentResponse;
+import com.helpdeskai.ticket.dto.response.TicketDetailResponse;
+import com.helpdeskai.ticket.dto.response.TicketResponse;
+import com.helpdeskai.ticket.entity.Ticket;
+import com.helpdeskai.ticket.entity.TicketCategory;
+import com.helpdeskai.ticket.entity.TicketComment;
+import com.helpdeskai.ticket.entity.TicketPriority;
+import com.helpdeskai.ticket.entity.TicketStatus;
+import com.helpdeskai.ticket.repository.TicketCommentRepository;
+import com.helpdeskai.ticket.repository.TicketRepository;
+import com.helpdeskai.ticket.repository.TicketSpecifications;
 import java.util.List;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
@@ -56,7 +70,7 @@ public class TicketService {
 			TicketCategory category,
 			Pageable pageable
 	) {
-		Pageable boundedPageable = clampPageSize(pageable);
+		Pageable boundedPageable = PaginationUtils.clampPageSize(pageable, MAX_PAGE_SIZE);
 		Specification<Ticket> spec = TicketSpecifications.buildFilter(status, priority, category);
 		Page<TicketResponse> page = ticketRepository.findAll(spec, boundedPageable)
 				.map(TicketResponse::from);
@@ -105,10 +119,5 @@ public class TicketService {
 	private User findUser(Long userId) {
 		return userRepository.findById(userId)
 				.orElseThrow(() -> new ResourceNotFoundException("User not found with id: " + userId));
-	}
-
-	private Pageable clampPageSize(Pageable pageable) {
-		int safeSize = Math.min(Math.max(pageable.getPageSize(), 1), MAX_PAGE_SIZE);
-		return PageRequest.of(pageable.getPageNumber(), safeSize, pageable.getSort());
 	}
 }

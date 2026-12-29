@@ -1,5 +1,6 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.repository;
 
+import com.helpdeskai.ticket.entity.Ticket;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

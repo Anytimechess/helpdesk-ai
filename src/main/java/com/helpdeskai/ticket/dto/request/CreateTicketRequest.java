@@ -1,5 +1,7 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.dto.request;
 
+import com.helpdeskai.ticket.entity.TicketCategory;
+import com.helpdeskai.ticket.entity.TicketPriority;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 

@@ -1,5 +1,6 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.repository;
 
+import com.helpdeskai.ticket.entity.TicketComment;
 import java.util.List;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;

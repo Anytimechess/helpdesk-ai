@@ -1,4 +1,4 @@
-package com.helpdeskai.common;
+package com.helpdeskai.common.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;

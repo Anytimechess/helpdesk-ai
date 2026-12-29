@@ -71,12 +71,12 @@ Start as a clean **Modular Monolith** (organized by domain/feature under `com.he
 
 ```text
 src/main/java/com/helpdeskai/
-├── common/              # Global exception handler, pagination DTOs, base config
-├── auth/                # Register, login, JWT filter, SecurityFilterChain, User entity
-├── ticket/              # Ticket, TicketComment, TicketHistory, CRUD, claim locking
-├── triage/              # (Feature 4) Async AI classification + fallback handling
-├── knowledgebase/       # (Feature 5) KB articles, chunking, pgvector embeddings, draft reply
-└── assistant/           # (Feature 6) Customer chat endpoint + safe AI @Tool definitions
+├── common/              # config/, dto/, exception/, util/
+├── auth/                # controller/, dto/, entity/, repository/, security/, service/
+├── ticket/              # controller/, dto/{request,response}/, entity/, event/, repository/, service/
+├── triage/              # (Feature 4) client/, dto/, service/
+├── knowledgebase/       # (Feature 5) controller/, dto/, entity/, repository/, service/
+└── assistant/           # (Feature 6) controller/, dto/, service/, tool/
 ```
 
 ### Key Architectural Boundaries

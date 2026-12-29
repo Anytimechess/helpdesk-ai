@@ -1,14 +1,18 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.repository;
 
+import com.helpdeskai.ticket.entity.Ticket;
+import com.helpdeskai.ticket.entity.TicketCategory;
+import com.helpdeskai.ticket.entity.TicketPriority;
+import com.helpdeskai.ticket.entity.TicketStatus;
 import org.springframework.data.jpa.domain.Specification;
 
 /** Composable JPA Specifications for filtering {@link Ticket} queries cleanly. */
-final class TicketSpecifications {
+public final class TicketSpecifications {
 
 	private TicketSpecifications() {
 	}
 
-	static Specification<Ticket> buildFilter(
+	public static Specification<Ticket> buildFilter(
 			TicketStatus status,
 			TicketPriority priority,
 			TicketCategory category

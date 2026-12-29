@@ -1,6 +1,16 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.controller;
 
-import com.helpdeskai.common.PageResponse;
+import com.helpdeskai.common.dto.PageResponse;
+import com.helpdeskai.ticket.dto.request.AddCommentRequest;
+import com.helpdeskai.ticket.dto.request.CreateTicketRequest;
+import com.helpdeskai.ticket.dto.request.UpdateTicketStatusRequest;
+import com.helpdeskai.ticket.dto.response.CommentResponse;
+import com.helpdeskai.ticket.dto.response.TicketDetailResponse;
+import com.helpdeskai.ticket.dto.response.TicketResponse;
+import com.helpdeskai.ticket.entity.TicketCategory;
+import com.helpdeskai.ticket.entity.TicketPriority;
+import com.helpdeskai.ticket.entity.TicketStatus;
+import com.helpdeskai.ticket.service.TicketService;
 import jakarta.validation.Valid;
 import java.net.URI;
 import org.springframework.data.domain.Pageable;

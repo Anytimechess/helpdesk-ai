@@ -1,4 +1,4 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

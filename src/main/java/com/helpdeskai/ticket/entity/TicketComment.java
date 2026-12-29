@@ -1,6 +1,6 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.entity;
 
-import com.helpdeskai.auth.User;
+import com.helpdeskai.auth.entity.User;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;

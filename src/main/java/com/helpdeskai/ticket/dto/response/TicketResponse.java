@@ -1,6 +1,10 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.dto.response;
 
-import com.helpdeskai.auth.User;
+import com.helpdeskai.auth.entity.User;
+import com.helpdeskai.ticket.entity.Ticket;
+import com.helpdeskai.ticket.entity.TicketCategory;
+import com.helpdeskai.ticket.entity.TicketPriority;
+import com.helpdeskai.ticket.entity.TicketStatus;
 import java.time.Instant;
 
 /** Public API representation of a {@link Ticket}. Never exposes JPA entity internals. */

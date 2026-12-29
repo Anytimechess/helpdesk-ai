@@ -1,4 +1,4 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.controller;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.helpdeskai.TestcontainersConfiguration;
+import com.helpdeskai.ticket.repository.TicketCommentRepository;
+import com.helpdeskai.ticket.repository.TicketRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +21,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 
 @Import(TestcontainersConfiguration.class)
 @SpringBootTest
@@ -213,8 +216,7 @@ class TicketControllerIntegrationTest {
 				.andExpect(jsonPath("$.status").value(409));
 	}
 
-	private org.springframework.test.web.servlet.ResultActions patchStatus(long ticketId, String newStatus)
-			throws Exception {
+	private ResultActions patchStatus(long ticketId, String newStatus) throws Exception {
 		return mockMvc.perform(patch("/api/tickets/" + ticketId + "/status")
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("""

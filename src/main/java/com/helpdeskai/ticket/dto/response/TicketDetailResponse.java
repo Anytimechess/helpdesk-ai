@@ -1,6 +1,11 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.dto.response;
 
-import com.helpdeskai.ticket.TicketResponse.UserSummary;
+import com.helpdeskai.ticket.dto.response.TicketResponse.UserSummary;
+import com.helpdeskai.ticket.entity.Ticket;
+import com.helpdeskai.ticket.entity.TicketCategory;
+import com.helpdeskai.ticket.entity.TicketComment;
+import com.helpdeskai.ticket.entity.TicketPriority;
+import com.helpdeskai.ticket.entity.TicketStatus;
 import java.time.Instant;
 import java.util.List;
 

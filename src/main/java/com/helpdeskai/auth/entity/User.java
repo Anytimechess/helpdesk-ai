@@ -1,4 +1,4 @@
-package com.helpdeskai.auth;
+package com.helpdeskai.auth.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

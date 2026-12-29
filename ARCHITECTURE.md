@@ -87,12 +87,16 @@ To keep the codebase clean as it grows from Feature 1 to Feature 6, follow these
 
 ```text
 src/main/java/com/helpdeskai/
-├── common/          # Shared exceptions, ApiError, PageResponse, GlobalExceptionHandler, AsyncConfig
-├── auth/            # User entity, roles, JWT issuance/validation, SecurityConfig
-├── ticket/          # Tickets, comments, audit history, optimistic locking, TicketCreatedEvent
-├── triage/          # Listens to TicketCreatedEvent -> calls LLM -> updates ticket triage fields
-├── knowledgebase/   # KB articles, text chunking, pgvector embeddings, RAG draft-reply
-└── assistant/       # Customer chat endpoint + AI tools wrapping ticket & knowledgebase services
+├── common/
+│   ├── config/          # AsyncConfig, Jackson/Web config (Feature 4+)
+│   ├── dto/             # PageResponse
+│   ├── exception/       # GlobalExceptionHandler, ApiError, ResourceNotFoundException, ConflictException
+│   └── util/            # PaginationUtils, TextChunker, shared helpers
+├── auth/                # controller/, dto/, entity/, repository/, security/, service/
+├── ticket/              # controller/, dto/{request,response}/, entity/, event/, repository/, service/
+├── triage/              # (Feature 4) client/, dto/, service/ (listens to TicketCreatedEvent)
+├── knowledgebase/       # (Feature 5) controller/, dto/, entity/, repository/, service/
+└── assistant/           # (Feature 6) controller/, dto/, service/, tool/
 ```
 
 | Module | Allowed Dependencies | Must NEVER Depend On |

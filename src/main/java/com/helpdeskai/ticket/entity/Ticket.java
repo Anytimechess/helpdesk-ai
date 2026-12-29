@@ -1,7 +1,7 @@
-package com.helpdeskai.ticket;
+package com.helpdeskai.ticket.entity;
 
-import com.helpdeskai.auth.User;
-import com.helpdeskai.common.ConflictException;
+import com.helpdeskai.auth.entity.User;
+import com.helpdeskai.common.exception.ConflictException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
